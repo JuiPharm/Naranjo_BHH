@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Naranjo ADR Assessment</title>
+  <meta name="description" content="เว็บแอปประเมินความสัมพันธ์ระหว่างยาและอาการไม่พึงประสงค์ตาม Naranjo algorithm สำหรับเภสัชกร" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero__inner">
+      <div>
+        <span class="eyebrow">Clinical decision support</span>
+        <h1>แบบประเมิน Naranjo Algorithm</h1>
+        <p>ประเมินความสัมพันธ์ระหว่างยาและอาการไม่พึงประสงค์จากยา (ADR) พร้อมสรุปผลอัตโนมัติ</p>
+      </div>
+      <div class="badge">10 คำถาม</div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="panel patient-panel" aria-labelledby="case-heading">
+      <div class="section-head">
+        <div>
+          <p class="kicker">ข้อมูลกรณี</p>
+          <h2 id="case-heading">ข้อมูลผู้ป่วยและยาที่สงสัย</h2>
+        </div>
+        <button class="btn btn--ghost" id="resetBtn" type="button">ล้างแบบประเมิน</button>
+      </div>
+
+      <div class="form-grid">
+        <label>รหัสผู้ป่วย / HN
+          <input id="patientId" type="text" autocomplete="off" placeholder="ไม่บังคับ" />
+        </label>
+        <label>วันที่ประเมิน
+          <input id="assessmentDate" type="date" />
+        </label>
+        <label>ยาที่สงสัย
+          <input id="suspectedDrug" type="text" autocomplete="off" placeholder="ชื่อยา" />
+        </label>
+        <label>อาการไม่พึงประสงค์
+          <input id="adverseEvent" type="text" autocomplete="off" placeholder="อาการ / diagnosis" />
+        </label>
+        <label class="span-2">รายละเอียดเพิ่มเติม
+          <textarea id="caseNote" rows="3" placeholder="ช่วงเวลาเริ่มยา วันที่เกิดอาการ โรคร่วม ยาร่วม ผลตรวจ หรือข้อมูลสำคัญอื่น ๆ"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="questions" aria-labelledby="questions-heading">
+      <div class="section-head questions__head">
+        <div>
+          <p class="kicker">แบบประเมิน</p>
+          <h2 id="questions-heading">ตอบทุกข้อจากข้อมูลที่มี</h2>
+        </div>
+        <div class="progress-box" aria-live="polite">
+          <span id="answeredCount">0/10 ข้อ</span>
+          <div class="progress"><span id="progressBar"></span></div>
+        </div>
+      </div>
+      <div id="questionList"></div>
+    </section>
+
+    <aside class="panel result-panel" aria-labelledby="result-heading">
+      <div class="result-sticky">
+        <p class="kicker">ผลการประเมิน</p>
+        <h2 id="result-heading">สรุป Naranjo</h2>
+        <div class="score-card">
+          <span>คะแนนรวม</span>
+          <strong id="totalScore">0</strong>
+          <small id="completionHint">กรุณาตอบให้ครบ 10 ข้อ</small>
+        </div>
+        <div class="classification" id="classificationBox">
+          <span class="classification__label">ระดับความสัมพันธ์</span>
+          <strong id="classificationText">ยังประเมินไม่ครบ</strong>
+          <p id="classificationDescription">ผลสุดท้ายจะแสดงเมื่อมีคำตอบครบทุกข้อ</p>
+        </div>
+
+        <div class="legend" aria-label="เกณฑ์การแปลผล">
+          <h3>เกณฑ์การแปลผล</h3>
+          <div><b>≥ 9</b><span>Definite — แน่นอน</span></div>
+          <div><b>5–8</b><span>Probable — น่าจะใช่</span></div>
+          <div><b>1–4</b><span>Possible — อาจจะใช่</span></div>
+          <div><b>≤ 0</b><span>Doubtful — ไม่น่าจะใช่</span></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn--primary" id="copyBtn" type="button">คัดลอกสรุปผล</button>
+          <button class="btn btn--secondary" id="printBtn" type="button">พิมพ์ / บันทึก PDF</button>
+          <button class="btn btn--ghost" id="downloadBtn" type="button">ดาวน์โหลด JSON</button>
+        </div>
+        <p class="disclaimer">เครื่องมือนี้ช่วยจัดโครงสร้างการประเมิน ไม่ทดแทนวิจารณญาณทางคลินิก ควรพิจารณาโรคร่วม ยาร่วม หลักฐานทางห้องปฏิบัติการ และความเป็นไปได้ของสาเหตุอื่นร่วมด้วย</p>
+      </div>
+    </aside>
+
+    <section class="panel summary-panel" id="summaryPanel" aria-labelledby="summary-heading">
+      <div class="section-head">
+        <div>
+          <p class="kicker">รายงาน</p>
+          <h2 id="summary-heading">สรุปผลสำหรับบันทึกทางคลินิก</h2>
+        </div>
+      </div>
+      <div id="summaryText" class="summary-text">กรุณาตอบแบบประเมินให้ครบเพื่อสร้างสรุปผล</div>
+      <div id="answerSummary" class="answer-summary"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">Naranjo ADR Assessment • Static frontend พร้อมใช้งานบน GitHub Pages</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
