@@ -91,11 +91,13 @@ textarea { resize: vertical; }
 .btn--ghost { background: transparent; color: var(--primary-dark); border: 1px solid #cddbd8; }
 .disclaimer { color: var(--muted); font-size: .77rem; margin: 16px 0 0; }
 .summary-panel { margin-top: 2px; }
-.summary-text { margin-top: 16px; padding: 17px; border-radius: 13px; background: var(--surface-soft); white-space: pre-wrap; }
+.summary-note { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
+.summary-text { margin-top: 12px; padding: 17px; border-radius: 13px; background: var(--surface-soft); white-space: pre-wrap; }
 .answer-summary { margin-top: 16px; overflow-x: auto; }
-.answer-summary table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.answer-summary table { width: 100%; min-width: 940px; border-collapse: collapse; font-size: .9rem; }
 .answer-summary th, .answer-summary td { text-align: left; border-bottom: 1px solid var(--line); padding: 10px 8px; vertical-align: top; }
-.answer-summary th:last-child, .answer-summary td:last-child { text-align: right; }
+.answer-summary th:nth-child(4), .answer-summary td:nth-child(4) { min-width: 310px; }
+.answer-summary th:last-child, .answer-summary td:last-child { text-align: right; white-space: nowrap; }
 .footer { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--muted); font-size: .85rem; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #17201f; color: white; padding: 10px 16px; border-radius: 99px; opacity: 0; pointer-events: none; transition: .2s; z-index: 100; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }

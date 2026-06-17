@@ -92,6 +92,7 @@ const questions = [
 ];
 
 const answerLabels = { yes: 'ใช่', no: 'ไม่ใช่', unknown: 'ไม่ทราบ' };
+const criterionIndex = { yes: 0, no: 1, unknown: 2 };
 const state = { answers: Array(questions.length).fill(null) };
 
 const questionList = document.getElementById('questionList');
@@ -140,6 +141,12 @@ function renderQuestions() {
 }
 
 function formatScore(score) { return score > 0 ? `+${score}` : String(score); }
+
+function getSelectedCriterion(questionIndex, answer) {
+  if (!answer) return '';
+  const criterion = questions[questionIndex].criteria[criterionIndex[answer]] || '';
+  return criterion.replace(/^(ใช่|ไม่ใช่|ไม่ทราบ):\s*/, '');
+}
 
 function getTotal() {
   return state.answers.reduce((sum, answer, index) => answer ? sum + questions[index].scores[answer] : sum, 0);
@@ -198,6 +205,22 @@ function buildSummaryText() {
     `สรุปการตอบ: ใช่ ${state.answers.filter(a => a === 'yes').length} ข้อ, ไม่ใช่ ${state.answers.filter(a => a === 'no').length} ข้อ, ไม่ทราบ ${state.answers.filter(a => a === 'unknown').length} ข้อ.`
   ];
   if (data.caseNote) lines.push(`ข้อมูลประกอบ: ${data.caseNote}`);
+
+  const criterionLines = state.answers.map((answer, index) => {
+    const score = questions[index].scores[answer];
+    return `${index + 1}. ${answerLabels[answer]} (${formatScore(score)} คะแนน) — ${getSelectedCriterion(index, answer)}`;
+  });
+  lines.push(`รายละเอียดตามเกณฑ์การให้คะแนนที่เลือก:
+${criterionLines.join('\n')}`);
+
+  const unknownItems = state.answers
+    .map((answer, index) => answer === 'unknown' ? `ข้อ ${index + 1}: ${getSelectedCriterion(index, answer)}` : null)
+    .filter(Boolean);
+  if (unknownItems.length) {
+    lines.push(`ข้อมูลที่ยังไม่ทราบหรือควรติดตามเพิ่มเติม:
+${unknownItems.join('\n')}`);
+  }
+
   lines.push('ควรตีความร่วมกับลำดับเวลา การหยุด/ให้ยาซ้ำ สาเหตุอื่น ยาร่วม โรคร่วม และหลักฐานเชิงวัตถุ โดยใช้วิจารณญาณทางคลินิกของผู้ประเมิน.');
   return lines.join('\n\n');
 }
@@ -206,9 +229,9 @@ function renderSummary() {
   summaryText.textContent = buildSummaryText();
   const rows = state.answers.map((answer, index) => {
     if (!answer) return '';
-    return `<tr><td>${index + 1}</td><td>${questions[index].text}</td><td>${answerLabels[answer]}</td><td>${formatScore(questions[index].scores[answer])}</td></tr>`;
+    return `<tr><td>${index + 1}</td><td>${questions[index].text}</td><td>${answerLabels[answer]}</td><td>${getSelectedCriterion(index, answer)}</td><td>${formatScore(questions[index].scores[answer])}</td></tr>`;
   }).join('');
-  answerSummary.innerHTML = rows ? `<table><thead><tr><th>ข้อ</th><th>คำถาม</th><th>คำตอบ</th><th>คะแนน</th></tr></thead><tbody>${rows}</tbody></table>` : '';
+  answerSummary.innerHTML = rows ? `<table><thead><tr><th>ข้อ</th><th>คำถาม</th><th>คำตอบ</th><th>เกณฑ์ที่สอดคล้องกับคำตอบ</th><th>คะแนน</th></tr></thead><tbody>${rows}</tbody></table>` : '';
 }
 
 function saveLocal() {
@@ -259,6 +282,7 @@ function exportData() {
       number: index + 1,
       question: q.text,
       answer: state.answers[index] ? answerLabels[state.answers[index]] : null,
+      criterion: state.answers[index] ? getSelectedCriterion(index, state.answers[index]) : null,
       score: state.answers[index] ? q.scores[state.answers[index]] : null
     })),
     summary: buildSummaryText()
